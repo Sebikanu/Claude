@@ -1,10 +1,10 @@
 import Database from 'better-sqlite3';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { mkdirSync } from 'fs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.join(__dirname, '..', 'data');
+// In Electron: USER_DATA_PATH = app.getPath('userData') → persists in %APPDATA%
+// In development (npm run server): cwd = project root → ./data/
+const DATA_DIR = process.env.USER_DATA_PATH ?? path.resolve('data');
 const DB_PATH  = path.join(DATA_DIR, 'inspection.db');
 
 // Create data/ directory if it doesn't exist yet

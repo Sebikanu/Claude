@@ -1,11 +1,19 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
 import db from './db.js';
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
 
-app.use(cors({ origin: 'http://localhost:5173' }));
+// In production (Electron): serve the React build statically
+if (process.env.DIST_PATH) {
+  app.use(express.static(process.env.DIST_PATH));
+}
+
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' ? false : 'http://localhost:5173',
+}));
 app.use(express.json());
 
 // ── Helper: map snake_case DB row → camelCase TS object ─────────────────────
@@ -205,9 +213,19 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', equipment: count, timestamp: new Date().toISOString() });
 });
 
+// ── SPA catch-all (production) ───────────────────────────────────────────────
+if (process.env.DIST_PATH) {
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(process.env.DIST_PATH!, 'index.html'));
+  });
+}
+
 // ── Start ────────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n🛡️  BetriebsPrüfer API läuft auf http://localhost:${PORT}`);
-  console.log(`📁  Datenbank: data/inspection.db`);
+  if (process.env.DIST_PATH) {
+    console.log(`📦  Statische Dateien: ${process.env.DIST_PATH}`);
+  }
+  console.log(`📁  Datenbank: ${process.env.USER_DATA_PATH ?? 'data/inspection.db'}`);
   console.log(`🔗  Health:    http://localhost:${PORT}/api/health\n`);
 });

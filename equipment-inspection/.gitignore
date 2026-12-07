@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Electron build output
+server-dist
+electron-dist
+release
+
 # SQLite database (created automatically on first run)
 data/*.db
 data/*.db-shm
